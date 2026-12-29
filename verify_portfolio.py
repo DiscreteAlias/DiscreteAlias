@@ -1,16 +1,16 @@
 """Run with python3 verify_portfolio.py (Python 3.10+, standard library).
 
-Check the finite examples in CHECKS.md, 22 Dec 2026.
-This checks three board sizes, two specific boards, and the finite spin
-configuration. It establishes neither the universal period nor an energy bound.
+Check the finite examples in CHECKS.md. Counting these particular grids,
+boards and spin configurations cannot establish the general theorems.
 
 Public definitions
+https://github.com/DiscreteAlias/wanless-squares/tree/main/degree-six
 https://github.com/DiscreteAlias/matching-boundary/tree/main/linear
 https://github.com/DiscreteAlias/kagome-plateau/blob/main/paper/kagome-79.tex
 """
 from collections import Counter, deque
 from functools import cache
-from itertools import product
+from itertools import combinations, product
 from math import comb
 
 
@@ -18,6 +18,45 @@ def check(actual, expected, label):
     if actual != expected:
         raise ValueError(f"{label} expected {expected}, observed {actual}")
     print(f"PASS  {label}  {actual}")
+
+
+def rectangle_grids():
+    # Each set lists the marked columns of one row. Indices start at zero.
+    right = [set(range(6)) for _ in range(6)]
+    right += [set(range(10, 16)) for _ in range(4)]
+    right += [set(range(6, 10)) | {c, c+1} for c in (10, 12, 14) for _ in range(2)]
+    rows = [8, 0, 13, 4, 7, 15, 12, 1, 6, 14, 2, 10, 9, 5, 3, 11]
+    cols = [12, 2, 7, 15, 0, 10, 4, 8, 14, 6, 3, 13, 1, 11, 5, 9]
+    if sorted(rows) != list(range(16)) or sorted(cols) != list(range(16)):
+        raise ValueError("invalid permutation")
+    left = [{j for j, c in enumerate(cols) if c in right[r]} for r in rows]
+    return left, right
+
+
+def rectangle_count(grid):
+    if len(grid) != 16 or any(len(row) != 6 for row in grid):
+        raise ValueError("expected 16 rows with six marks each")
+    if any(sum(c in row for row in grid) != 6 for c in range(16)):
+        raise ValueError("expected six marks per column")
+    # Try all 14,400 pairs of rows and columns. Then count a second way.
+    pairs = list(combinations(range(16), 2))
+    direct = sum(c in grid[i] and d in grid[i] and c in grid[j] and d in grid[j]
+                 for i, j in pairs for c, d in pairs)
+    if direct != sum(comb(len(grid[i] & grid[j]), 2) for i, j in pairs):
+        raise ValueError("corner and row-overlap counts disagree")
+    return direct
+
+
+def rectangles():
+    left, right = rectangle_grids()
+    check(rectangle_count(left), 456, "left grid")
+    check(rectangle_count(right), 456, "right grid after reordering")
+    # Swap the columns of two marks, keeping all 32 line sums fixed.
+    right[10].remove(10)
+    right[14].remove(14)
+    right[10].add(14)
+    right[14].add(10)
+    check(rectangle_count(right), 454, "right grid after moving two marks")
 
 
 def rook_counts():
@@ -124,6 +163,7 @@ def magnet(m):
 
 
 if __name__ == "__main__":
+    rectangles()
     rook_counts()
     flips, separation, colors, changes = magnet(17)
     check((flips, separation), (1588, 33), "flipped spins and endpoint distance")
