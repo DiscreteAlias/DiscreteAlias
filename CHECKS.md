@@ -2,6 +2,8 @@
 
 [Back to the profile](https://github.com/DiscreteAlias) · Project names link to the latest work. Links into the research code and proof guides point to specific commits. To rerun one, check out the commit in its link before following the instructions. A passing build tells you what the checker accepted. The first question is whether the definitions capture the problem you had in mind.
 
+[Three finite examples](#three-examples-with-python) · [ExactMDP](#exactmdp) · [Sextant](#sextant) · [More results and checks](#more-results-and-checks)
+
 ## Three examples with Python
 
 Use Python 3.10 or later. [Inspect the script](https://github.com/DiscreteAlias/DiscreteAlias/blob/main/verify_portfolio.py) or [download just that file](https://raw.githubusercontent.com/DiscreteAlias/DiscreteAlias/main/verify_portfolio.py). It uses the standard library and runs offline. From a terminal you can also get it with Git.
@@ -85,6 +87,50 @@ In a random lift of a fixed finite connected simple regular bipartite graph of k
 [The Lean theorem](https://github.com/DiscreteAlias/monomer-dimer-virial/blob/5e37cc2cfc80928a7f7f98fc92a2875f3db7ee70/lean/Virial/RandomLiftCatalogue.lean#L40-L49) uses the number $n$ of vertices per side, the order $k$ and the supplied exact count of size-$k$ matchings. When $k$ grows and $k/n$ tends to zero, the probability of recovering the base adjacency characteristic polynomial tends to one. [The guarantee](https://github.com/DiscreteAlias/monomer-dimer-virial/blob/5e37cc2cfc80928a7f7f98fc92a2875f3db7ee70/lean/README.md#one-count-spectral-recovery) is pointwise in the fixed base and makes no efficiency claim. Cospectral graphs have the same target.
 
 For [two candidate bases after random edge deletion and rematching](https://github.com/DiscreteAlias/monomer-dimer-virial/blob/5e37cc2cfc80928a7f7f98fc92a2875f3db7ee70/lean/README.md#the-noisy-two-base-test), distinguish the [optimal error in the small logarithmic range](https://github.com/DiscreteAlias/monomer-dimer-virial/blob/5e37cc2cfc80928a7f7f98fc92a2875f3db7ee70/lean/Virial/RandomNoiseOptimal.lean#L34-L57) from [recovery at growing sublinear orders](https://github.com/DiscreteAlias/monomer-dimer-virial/blob/5e37cc2cfc80928a7f7f98fc92a2875f3db7ee70/lean/Virial/RandomNoiseSublinear.lean) under the spectral condition. Below threshold, optimality beyond the logarithmic range remains open.
+
+## ExactMDP
+
+[ExactMDP](https://github.com/DiscreteAlias/exactmdp) · [July 2026 commit](https://github.com/DiscreteAlias/exactmdp/commit/1fd19cda3ab14b55626bf9ae4c0036bf8166b9f5) · [Certificate](https://github.com/DiscreteAlias/exactmdp/blob/0c2ebd6e7056620bdb52ce59e0c4889fb3590375/examples/threshold.json) · [Checker](https://github.com/DiscreteAlias/exactmdp/blob/0c2ebd6e7056620bdb52ce59e0c4889fb3590375/exact/certify.py) · [Recorded tests](https://github.com/DiscreteAlias/exactmdp/actions/runs/52879746038)
+
+**Is a single cutoff optimal here?** In this [four-state model](https://github.com/DiscreteAlias/exactmdp/blob/0c2ebd6e7056620bdb52ce59e0c4889fb3590375/verify_example.py), a policy like `0111` takes action 0 in the first state and action 1 in the other three. A cutoff allows at most one switch from 0 to 1 and no switch back. Starting at state 0, the best cutoff, `0111`, earns about **1.0588** in expected discounted reward. The optimal policy, `0100`, earns about **1.0951**.
+
+Run this in a fresh directory with Git and Python 3.12 or 3.13. The check runs offline after checkout and needs only the standard library.
+
+~~~sh
+git clone https://github.com/DiscreteAlias/exactmdp.git
+git -C exactmdp checkout --detach 0c2ebd6e7056620bdb52ce59e0c4889fb3590375
+python3 exactmdp/verify_example.py
+~~~
+
+Expect `CERTIFICATE VERIFIED` and then `Altered certificate (+1/1000 at state 0) rejected.` The JSON field `claim` names the conjecture the certificate **refutes**. All five cutoff policies fall short.
+
+The checker uses exact fractions to substitute the proposed values into the Bellman equations and checks that every cutoff policy appears exactly once. The [isolation test](https://github.com/DiscreteAlias/exactmdp/blob/0c2ebd6e7056620bdb52ce59e0c4889fb3590375/tests/test_independence.py) runs the example with the solver and certificate generator removed.
+
+## Sextant
+
+[Sextant](https://github.com/DiscreteAlias/sextant-verifier) · [August 2026 origins and December release](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/README.md#origin-and-scope) · [Seven-line certificate](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/examples/ghz4.cert) · [Checker](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/amecert.py) · [Recorded tests](https://github.com/DiscreteAlias/sextant-verifier/actions/runs/52884791790)
+
+**If every qubit is maximally mixed, is every pair maximally mixed too?** The [demo](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/demo.py) uses an equal superposition of `0000` and `1111`. Only the claim line changes. Run it with Git and Python 3.12 or 3.13 in a fresh directory. It needs no additional packages.
+
+~~~sh
+git clone https://github.com/DiscreteAlias/sextant-verifier.git
+git -C sextant-verifier checkout --detach 4b6fe492b43fb6dd5bba614d7897433e25e3dda0
+python3 sextant-verifier/demo.py
+~~~
+
+| Claim line | Verdict | Check it by hand |
+| --- | --- | --- |
+| `claim uniform 1` | **PASS** | Each qubit is maximally mixed. Its two outcomes have equal weight and the discarded strings are orthogonal. |
+| `claim ame` | **FAIL** | For a pair, only `00` and `11` occur. A maximally mixed pair would give equal weight to all four outcomes. |
+| `claim uniform 2` | **REJECT** | For four qubits, the [format](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/FORMAT.md#encoding-rules) requires `ame` for the strongest claim. This verdict concerns the file alone. |
+
+For a case where **every pair passes**, try [four qutrits](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/examples/four-qutrits.cert). Each qutrit has three possible values. Any two positions determine the other two, and each pair takes all nine values exactly once.
+
+~~~sh
+python3 sextant-verifier/amecert.py sextant-verifier/examples/four-qutrits.cert
+~~~
+
+Expect `PASS` and `3 required subsets maximally mixed`. Each of the three partitions accounts for two complementary pairs. The [comparison tests](https://github.com/DiscreteAlias/sextant-verifier/blob/4b6fe492b43fb6dd5bba614d7897433e25e3dda0/crosscheck.py) run 47 cases through two Python programs and one C program. All three must return the expected verdict and exit code. They could still share a mistake in the specification.
 
 ## More results and checks
 

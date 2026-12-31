@@ -4,6 +4,9 @@ I’m a systems engineer doing independent research in mathematics and physics. 
 
 **I want you to be able to check a result even if you distrust the process that produced it.**
 
+- **[ExactMDP](https://github.com/DiscreteAlias/exactmdp)** · [Check an optimal decision without running the solver](https://github.com/DiscreteAlias/DiscreteAlias/blob/main/CHECKS.md#exactmdp). The checker accepts a 969-byte certificate and rejects it if you add 1/1,000 to the claimed optimum.
+- **[Sextant](https://github.com/DiscreteAlias/sextant-verifier)** · [Keep the same four qubits and change one line](https://github.com/DiscreteAlias/DiscreteAlias/blob/main/CHECKS.md#sextant). The checker distinguishes a true entanglement claim, a false one and an invalid certificate.
+
 ## Can you beat 456 rectangles?
 
 Mark six cells in every row and column of a 16 × 16 grid. Pick any two rows and any two columns. Score one point if all four corners are marked.
@@ -36,4 +39,4 @@ During a [Hadamard matrix audit](https://github.com/DiscreteAlias/hadamard6-adju
 - **Graphs and probability** · [Recovering a spectrum from one matching count](https://github.com/DiscreteAlias/DiscreteAlias/blob/main/CHECKS.md#one-matching-count), [independent-set boundaries](https://github.com/DiscreteAlias/independent-set-boundary), [one-switch rigidity](https://github.com/DiscreteAlias/one-switch-rigidity) and [the MUB7 graph lemma](https://github.com/DiscreteAlias/mub7-assay).
 - **Formalization** · [Six versions of the unsplittable-flow conjecture](https://github.com/DiscreteAlias/unsplittable-flow) tested against Dmitry Rybin’s seven-vertex counterexample.
 
-[Verification guide for all 12 projects](https://github.com/DiscreteAlias/DiscreteAlias/blob/main/CHECKS.md) · A useful review can be as small as one definition. I welcome issues with counterexamples, failed checks or a mismatch between a question and its formal statement.
+[Verification guide for 14 projects](https://github.com/DiscreteAlias/DiscreteAlias/blob/main/CHECKS.md) · A useful review can be as small as one definition. I welcome issues with counterexamples, failed checks or a mismatch between a question and its formal statement.
